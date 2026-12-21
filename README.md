@@ -13,6 +13,7 @@
   <img src="https://img.shields.io/badge/Ollama-llama3-dc2626?style=for-the-badge"/>
   <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
   <img src="https://img.shields.io/badge/Celery-Redis-37814A?style=for-the-badge&logo=celery&logoColor=white"/>
+  <img src="https://img.shields.io/badge/Vers%C3%A3o-1.2.0-1e40af?style=for-the-badge"/>
   <br/>
   <img src="https://img.shields.io/badge/Status-Protótipo_de_pesquisa-F59E0B?style=flat-square"/>
   <img src="https://img.shields.io/badge/Validação_jurídica-Pendente-6B7280?style=flat-square"/>
