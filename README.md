@@ -23,6 +23,8 @@
 
 O **Jurix** é um sistema de consulta à legislação municipal de Natal/RN em texto consolidado: ele ingere normas do SAPL e do Diário Oficial do Município, segmenta os dispositivos, aplica alterações e revogações em ordem cronológica e mostra de onde veio cada mudança. O público-alvo é a Procuradoria-Geral do Município (PGM), e a regra central é *fail-closed*: nenhum dispositivo aparece como vigente sem validação humana da cadeia de alterações.
 
+**Try the public search demo.** Search for "Art. 1" in excerpts of Natal Municipal Law 258/2024 and inspect the matching passage and article reference. The full application adds semantic retrieval and links citations to the source PDF. [Open the demo](https://takaokensei.github.io/takaokensei/?lang=en#jurix).
+
 > [!IMPORTANT]
 > **Protótipo de pesquisa, sem declaração de prontidão para produção.** Extração técnica, OCR e respostas do assistente **não** equivalem a revisão jurídica. Veja [`> project_status`](#-project_status).
 
