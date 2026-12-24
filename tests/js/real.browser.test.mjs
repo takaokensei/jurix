@@ -363,7 +363,8 @@ async function clickWhenStill(page, selector) {
     let stillFrames = 0;
     let frames = 0;
     const check = () => {
-      const { x, y, width, height } = element.getBoundingClientRect();
+      // A link that wraps has one box per line; its overall center can miss the text.
+      const { x, y, width, height } = element.getClientRects()[0] || element.getBoundingClientRect();
       const uncovered = document.elementFromPoint(x + width / 2, y + height / 2)?.closest(target);
       stillFrames = uncovered && previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
       previous = { x, y };
@@ -373,7 +374,28 @@ async function clickWhenStill(page, selector) {
       else requestAnimationFrame(check);
     };
     check();
-  }), {}, selector);
+  }), { timeout: 10000 }, selector).catch(async () => {
+    const layout = await page.evaluate((target) => {
+      const box = (element) => {
+        const { x, y, width, height } = element?.getBoundingClientRect() || {};
+        return [x, y, width, height].map(Math.round);
+      };
+      const element = document.querySelector(target);
+      const lines = element ? [...element.getClientRects()] : [];
+      const line = lines[0];
+      const scroller = document.querySelector('#messages-container');
+      return {
+        target: box(element),
+        lines: lines.length,
+        covering: line && document.elementFromPoint(line.x + line.width / 2, line.y + line.height / 2)?.outerHTML.slice(0, 120),
+        composer: box(document.querySelector('#conversation-input-bar')),
+        scroller: box(scroller),
+        scroll: scroller && [scroller.scrollTop, scroller.scrollHeight - scroller.clientHeight],
+        viewport: [innerWidth, innerHeight],
+      };
+    }, selector);
+    throw new Error(`${selector} never became still and visible: ${JSON.stringify(layout)}`);
+  });
   // Right after a reload the browser can drop a click before the page sees it.
   // Only that case is retried: a click that lands elsewhere fails the test.
   for (let attempt = 0; attempt < 5; attempt += 1) {
