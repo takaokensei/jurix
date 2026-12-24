@@ -353,7 +353,8 @@ function createTestServer(handlers = {}) {
   return server;
 }
 
-// The restored conversation slides into place, and a click sent meanwhile misses.
+// A restored conversation scrolls to its end. Clicking before that can hit the
+// composer, which floats above the messages, so wait until the target is still and uncovered.
 async function clickWhenStill(page, selector) {
   await page.waitForFunction((target) => new Promise((resolve) => {
     const element = document.querySelector(target);
@@ -362,8 +363,9 @@ async function clickWhenStill(page, selector) {
     let stillFrames = 0;
     let frames = 0;
     const check = () => {
-      const { x, y } = element.getBoundingClientRect();
-      stillFrames = previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
+      const { x, y, width, height } = element.getBoundingClientRect();
+      const uncovered = document.elementFromPoint(x + width / 2, y + height / 2)?.closest(target);
+      stillFrames = uncovered && previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
       previous = { x, y };
       frames += 1;
       if (stillFrames >= 10) resolve(true);
