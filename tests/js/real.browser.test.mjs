@@ -372,7 +372,22 @@ async function clickWhenStill(page, selector) {
     };
     check();
   }), {}, selector);
-  await page.click(selector);
+  // Right after a reload the browser can drop a click before the page sees it.
+  // Only that case is retried: a click that lands elsewhere fails the test.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await page.evaluate((target) => {
+      window.testClick = null;
+      window.addEventListener('click', (event) => {
+        window.testClick = event.target.closest(target) ? 'hit' : `landed on ${event.target.outerHTML.slice(0, 200)}`;
+      }, { capture: true, once: true });
+    }, selector);
+    await page.click(selector);
+    const handle = await page.waitForFunction(() => window.testClick, { timeout: 2000 }).catch(() => null);
+    const result = handle && await handle.jsonValue();
+    if (result === 'hit') return;
+    if (result) throw new Error(`click on ${selector} ${result}`);
+  }
+  throw new Error(`the page never received a click on ${selector}`);
 }
 
 test('real browser: closed mobile workspace navigation is removed from keyboard focus', async () => {
@@ -2744,7 +2759,7 @@ test('real browser: workspace routes scroll naturally and desktop sidebar collap
     await page.reload({ waitUntil: 'load' });
     assert.ok(await page.$eval('.workspace-shell', (shell) => shell.classList.contains('is-sidebar-collapsed')),
       'icon-rail preference should survive navigation/reload');
-    await page.click('#toggle-sidebar');
+    await clickWhenStill(page, '#toggle-sidebar');
     await page.waitForFunction(() => !document.querySelector('.workspace-shell')?.classList.contains('is-sidebar-collapsed'));
     await page.waitForFunction(() => Math.abs(document.querySelector('.workspace-sidebar')?.getBoundingClientRect().width - 240) < 1);
     assert.ok(Math.abs(await page.$eval('.workspace-sidebar', (sidebar) => sidebar.getBoundingClientRect().width) - 240) < 1);
