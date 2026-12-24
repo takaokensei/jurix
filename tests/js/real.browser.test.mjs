@@ -354,7 +354,8 @@ function createTestServer(handlers = {}) {
 }
 
 // A restored conversation scrolls to its end. Clicking before that can hit the
-// composer, which floats above the messages, so wait until the target is still and uncovered.
+// composer, which floats above the messages, so wait until the target is still. In a long
+// answer it can also rest above the visible area; scroll up to it, as a reader would.
 async function clickWhenStill(page, selector) {
   await page.waitForFunction((target) => new Promise((resolve) => {
     const element = document.querySelector(target);
@@ -366,11 +367,15 @@ async function clickWhenStill(page, selector) {
       // A link that wraps has one box per line; its overall center can miss the text.
       const { x, y, width, height } = element.getClientRects()[0] || element.getBoundingClientRect();
       const uncovered = document.elementFromPoint(x + width / 2, y + height / 2)?.closest(target);
-      stillFrames = uncovered && previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
+      stillFrames = previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
       previous = { x, y };
       frames += 1;
-      if (stillFrames >= 10) resolve(true);
-      else if (frames > 300) resolve(false);
+      if (stillFrames >= 10 && uncovered) { resolve(true); return; }
+      if (stillFrames >= 10) {
+        element.scrollIntoView({ block: 'start', behavior: 'instant' });
+        stillFrames = 0;
+      }
+      if (frames > 300) resolve(false);
       else requestAnimationFrame(check);
     };
     check();
