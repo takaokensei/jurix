@@ -1,0 +1,19 @@
+{
+  "scripts/benchmark_pdf_layout_qa.py:dangerous-subprocess": 1,
+  "scripts/celery_queue_guard_v2.py:dangerous-subprocess": 1,
+  "scripts/normative_qa.py:dangerous-subprocess": 1,
+  "scripts/production_gate.py:dangerous-subprocess": 1,
+  "scripts/production_preflight_v2.py:dangerous-subprocess": 1,
+  "src/apps/core/static/js/chat.js:raw-innerhtml": 15,
+  "src/apps/core/static/js/command_palette.js:raw-innerhtml": 3,
+  "src/apps/core/static/js/jurix-anonymous-history-page.js:raw-innerhtml": 2,
+  "src/apps/core/static/js/jurix-chat-controller.js:raw-innerhtml": 2,
+  "src/apps/core/static/js/jurix-chat-renderer.js:raw-innerhtml": 2,
+  "src/apps/core/static/js/jurix-chat-shell.js:raw-innerhtml": 3,
+  "src/apps/core/static/js/jurix-dynamic-suggestions.js:raw-innerhtml": 5,
+  "src/apps/core/static/js/jurix-history-actions.js:raw-innerhtml": 1,
+  "src/apps/core/static/js/jurix-rag.js:raw-innerhtml": 7,
+  "src/apps/core/static/js/jurix-search-controls.js:raw-innerhtml": 1,
+  "src/apps/core/static/js/jurix-sidebar.js:raw-innerhtml": 2,
+  "src/apps/legislation/attachment_service.py:dangerous-subprocess": 1
+}
