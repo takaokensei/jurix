@@ -1,6 +1,6 @@
 # STATE.md — Estado Real do Sistema Jurix
 
-> Última atualização: 2026-10-26 (Branch `chore/agent-readiness`, base `1ac3ab75`)
+> Última atualização: 2026-12-23 (Branch `ci/green-main`)
 
 tarefa_atual: T-011
 
@@ -14,7 +14,7 @@ tarefa_atual: T-011
 | **UI e Views (Django/HTMX)** | `src/apps/legislation/`, `src/apps/core/` | Funcional / Parcialmente acoplada a chat | Interfaces web e workspaces administrativos existem; falta endpoint/view enxuto dedicado ao MVP de consulta consolidada *fail-closed* (`T-010`). |
 | **Banco de Dados e Filas** | PostgreSQL 16 (`pgvector`) + Redis + Celery | Requer containers ou `USE_SQLITE=True` | Em desenvolvimento/CI sem Docker ativo, a suíte roda com `USE_SQLITE=True`. Operação real requer Postgres com extensão `vector` e Redis. |
 | **Contratos de Governança** | `scripts/validate_*_contract.py` | **PASSANDO (Código 0)** | Os 3 contratos (`documentation`, `release`, `staging`) e `manage.py check` / `makemigrations --check` passam integralmente. |
-| **CI (GitHub Actions)** | `.github/workflows/` | 8 workflows com sobreposição | `ci.yml` corrigido nesta passada para rodar `collectstatic` antes do `pytest` (C2); persiste referência ao branch `develop` inexistente e 6 workflows de assurance/hardening sobrepostos (`T-007`). |
+| **CI (GitHub Actions)** | `.github/workflows/` | Corrigido localmente / Falta confirmar no GitHub | `ci.yml` ganhou o job `qa-tests` (Postgres e Redis do perfil QA) e só exige formatação de arquivos novos até `T-004`. `production-assurance-v2.yml` continua vermelho em `main`: exige benchmark RAG revisado por humano (`T-003`), formatação completa (`T-004`) e cores fora dos tokens corrigidas. Persistem a sobreposição de workflows e a referência a `develop` (`T-007`). |
 
 ## 2. Baseline de Qualidade e Testes (Contrato de Não Regressão)
 
@@ -32,14 +32,13 @@ Medido sobre `1ac3ab753dacb779e5b7b5a0fe99beae74ed6ac3` (artefatos completos em 
 - **Ruff (`ruff 0.8.4`)**:
   - `ruff check src/`: código `1` (avisos pré-existentes; corrigir apenas em `T-004`)
   - `ruff format --check src/`: código `1` (204 arquivos a reformatar, 227 já formatados; `T-004`)
-- **Python (`pytest src/tests/` pós-`collectstatic`, `USE_SQLITE=True`)**:
-  - Total coletado: **2.264 testes**
-  - Resultado do baseline: **2.226 passaram, 29 falharam, 9 pulados (skipped)** em 425,8s (código `1`).
-  - As falhas concentram-se em dependências de banco/serviço externo e asserções a serem isoladas em `T-006`.
-- **JavaScript (`tests/js/`, execução isolada por arquivo com `node --test`)**:
-  - Total avaliado nos gates: **23 arquivos** (excluído `real.browser.test.mjs`, instável por depender de Chromium).
-  - **20 arquivos saem com código `0`** (sendo 3 com 100% dos testes `skipped`).
-  - **3 arquivos saem com código `1`** por asserção literal de `?v=` (`T-005`): `norma_ui_v3.test.mjs`, `session-created-toast.test.mjs` e `sidebar.unification.test.mjs`.
+- **Python (`pytest src/tests/` pós-`collectstatic`, `USE_SQLITE=True`), medido em 2026-12-23 no Windows, por grupos de arquivos**:
+  - Nenhuma falha. Os 20 testes marcados `qa_env` são pulados aqui e só rodam no job `qa-tests`, contra o banco do perfil QA.
+  - Sem Redis local, `test_api_security.py` e `test_workspace_routes.py` ficam lentos esperando a conexão, mas passam.
+- **JavaScript (`tests/js/`, por arquivo com `node --test`), medido em 2026-12-23**:
+  - **285 passaram, 0 falharam, 5 pulados**, incluindo os 41 testes de `real.browser.test.mjs`.
+  - As asserções literais de `?v=` (`T-005`) foram atualizadas, mas continuam literais.
+- **Auditoria de segurança (`scripts/security_audit_v2.py --fail-on-review`)**: só acusa achados novos. Os 49 já existentes estão em `scripts/security-audit-baseline.json` e **ainda não foram revisados por uma pessoa**.
 
 ## 3. Bloqueadores Externos Ativos
 
