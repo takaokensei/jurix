@@ -11,7 +11,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from django.contrib.auth.models import User
 from django.core.cache import cache
-from django.test import Client
+from django.test import Client, override_settings
 from django.urls import reverse
 
 from src.apps.legislation.api_search import _resolve_article_followup
@@ -38,6 +38,7 @@ def test_short_article_followup_inherits_only_explicit_previous_law():
     assert "Lei nº 8206/2026" in result
 
 
+@override_settings(LLM_ALLOW_LOCAL_COMPATIBLE_ENDPOINTS=True)
 def test_custom_llm_endpoint_is_restricted_to_loopback():
     with pytest.raises(ValueError):
         validate_provider_config(
@@ -275,6 +276,12 @@ class TestLlmInputValidation:
 
 # ------------------------------------------------------ P0.4: rate limiting
 class TestRateLimit:
+    @pytest.fixture(autouse=True)
+    def _freeze_window(self):
+        """The limiter counts per clock window; a real clock can cross it mid-test."""
+        with patch("src.apps.legislation.api_limits.time.time", return_value=1_700_000_000.0):
+            yield
+
     def _hit(self, client, **extra):
         with patch("src.apps.legislation.api_views.RAGService", return_value=_fake_rag()):
             return _post_json(client, ANSWER, {"question": "oi"}, **extra)

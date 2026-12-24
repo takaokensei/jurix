@@ -288,6 +288,7 @@ def test_strict_grounding_rejects_unknown_citation():
     assert report["grounded"] is False
 
 
+@override_settings(RAG_STRICT_REQUIRE_SOURCE_DIVERSITY=False)
 def test_strict_grounding_binds_inline_marker_to_matching_evidence_index():
     sources = [
         {

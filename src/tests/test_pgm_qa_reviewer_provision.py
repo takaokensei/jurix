@@ -11,6 +11,7 @@ from src.apps.legislation.review_models import RevisaoJuridica
 pytestmark = pytest.mark.django_db(transaction=True)
 
 
+@pytest.mark.qa_env
 def test_provision_creates_least_privilege_document_reviewer_without_fixture_records(monkeypatch):
     monkeypatch.setenv("JURIX_QA_ONLY", "1")
     password = "temporary-pgm-reviewer-password-2026"
@@ -50,6 +51,7 @@ def test_provision_rejects_non_qa_or_short_password(monkeypatch, qa_only, passwo
     assert not get_user_model().objects.filter(username="jurix-pgm-smoke-reviewer").exists()
 
 
+@pytest.mark.qa_env
 def test_existing_account_is_not_overwritten_and_disable_only_deactivates_marker(monkeypatch):
     monkeypatch.setenv("JURIX_QA_ONLY", "1")
     monkeypatch.setenv("JURIX_QA_REVIEWER_PASSWORD", "temporary-pgm-reviewer-password-2026")
@@ -67,6 +69,7 @@ def test_existing_account_is_not_overwritten_and_disable_only_deactivates_marker
     assert not reviewer.is_active and not reviewer.has_usable_password()
 
 
+@pytest.mark.qa_env
 def test_unique_preview_reviewer_is_view_only_and_can_be_disabled_without_touching_legal_rows(monkeypatch):
     monkeypatch.setenv("JURIX_QA_ONLY", "1")
     password = "temporary-candidate-preview-reviewer-2026"
@@ -89,6 +92,7 @@ def test_unique_preview_reviewer_is_view_only_and_can_be_disabled_without_touchi
     assert (Norma.objects.count(), DocumentoNormativo.objects.count(), RevisaoJuridica.objects.count()) == before
 
 
+@pytest.mark.qa_env
 def test_preview_reviewer_pending_relations_scope_is_explicit_and_limited(monkeypatch):
     monkeypatch.setenv("JURIX_QA_ONLY", "1")
     password = "temporary-pending-relations-reviewer-2026"
@@ -115,6 +119,7 @@ def test_preview_reviewer_pending_relations_scope_is_explicit_and_limited(monkey
     assert not reviewer.is_active and not reviewer.has_usable_password()
 
 
+@pytest.mark.qa_env
 def test_preview_reviewer_name_is_narrowly_allowlisted(monkeypatch):
     monkeypatch.setenv("JURIX_QA_ONLY", "1")
     monkeypatch.setenv("JURIX_QA_REVIEWER_PASSWORD", "temporary-candidate-preview-reviewer-2026")

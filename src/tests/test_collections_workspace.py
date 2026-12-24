@@ -3,6 +3,7 @@
 import pytest
 from django.contrib.auth.models import User
 from django.contrib.messages import get_messages
+from django.templatetags.static import static
 from django.test import Client
 
 from src.apps.legislation.models import Collection, Norma
@@ -56,7 +57,7 @@ def test_collection_items_are_mutated_only_by_owner():
     rendered = detail.content.decode()
     assert "data-collection-remove-form" in rendered
     assert f'aria-label="Remover {norma} da coleção"' in rendered
-    assert "jurix-collections.js?v=20260930-remove-confirm1" in rendered
+    assert f"{static('js/jurix-collections.js')}?v=20260930-remove-confirm1" in rendered
 
     response = client.post(
         f"/colecoes/{collection.pk}/", {"norma_id": norma.pk, "action": "remove"}, follow=True

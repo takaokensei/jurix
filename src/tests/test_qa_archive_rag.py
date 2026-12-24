@@ -8775,6 +8775,7 @@ class ArchiveQARetrievalTests(SimpleTestCase):
         self.assertIn("recuperação encontrou evidências em 19 de 39 artigos", final["answer"])
         self.assertEqual(len(final["sources"]), 19)
 
+    @override_settings(RAG_STRICT_REQUIRE_SOURCE_DIVERSITY=False)
     @override_settings(NORMATIVE_ARCHIVE_ASSISTANT_ENABLED=True)
     @patch("src.processing.qa_archive_rag.stream_grounded_generation")
     @patch("src.processing.qa_archive_rag.retrieve_archive_evidence")

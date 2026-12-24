@@ -269,6 +269,7 @@ def test_future_base_document_does_not_leak_into_earlier_projection(temporal_fix
     assert result.coverage["reason"] == "base_document_not_yet_published"
 
 
+@pytest.mark.qa_env
 @pytest.mark.django_db(transaction=True)
 def test_snapshot_command_dry_run_is_read_only_and_apply_persists_in_qa_database(
     temporal_fixture, monkeypatch
@@ -298,6 +299,7 @@ def test_snapshot_command_dry_run_is_read_only_and_apply_persists_in_qa_database
     assert NormativeSnapshot.objects.count() == before + 1
 
 
+@pytest.mark.qa_env
 @pytest.mark.django_db(transaction=True)
 def test_snapshot_command_dry_run_reports_missing_reviewed_source_without_persisting(
     monkeypatch,

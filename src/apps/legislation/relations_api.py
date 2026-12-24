@@ -16,11 +16,11 @@ from src.apps.legislation.models import Norma
 from src.processing.cache_service import CacheService
 from src.processing.corpus_coverage import current_corpus_coverage
 from src.processing.corpus_identity import get_corpus_revision
+from src.processing.normative_casefile import build_normative_casefile
 from src.processing.normative_graph import (
     VALID_ACTIONS,
     build_candidate_document_graph,
 )
-from src.processing.normative_casefile import build_normative_casefile
 from src.processing.temporal_scope import parse_iso_date
 
 

@@ -1938,7 +1938,8 @@ test('real browser: cited partial evidence stays linked, visible, copyable and r
     assert.equal(persisted.sources[0].citation_index, 2);
     assert.equal(await page.$eval('.message-assistant .copy-response-button', button => button.getAttribute('data-markdown')), answer);
 
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    // Wait for styles too: a late layout shift moves the link away from the click.
+    await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('.message-assistant .jurix-citation[data-source-index="2"]'));
     assert.equal(await page.$eval('.message-assistant .jurix-citation', el => el.getAttribute('href')), '#jurix-evidence-2');
     assert.equal(await page.$eval('.message-assistant .jurix-sources-pill-badge', el => el.textContent), 'Evidência citada · resposta parcial');
@@ -2719,7 +2720,7 @@ test('real browser: workspace routes scroll naturally and desktop sidebar collap
     assert.equal(collapsed.toggleLabel, 'Expandir navegação');
     assert.equal(collapsed.documentWidth, 1280);
 
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'load' });
     assert.ok(await page.$eval('.workspace-shell', (shell) => shell.classList.contains('is-sidebar-collapsed')),
       'icon-rail preference should survive navigation/reload');
     await page.click('#toggle-sidebar');
