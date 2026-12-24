@@ -1,84 +1,41 @@
-<div align="center">
-  <img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=1e40af&height=120&section=header"/>
-  
-  <h1>
-    <img src="https://readme-typing-svg.herokuapp.com/?lines=Jurix+🏛️;Sistema+de+Consolidação+Normativa;Rastreabilidade+Jurídica+Inteligente;Legislação+Municipal+Natal/RN&font=Fira+Code&center=true&width=700&height=50&color=dc2626&vCenter=true&pause=1000&size=22" />
-  </h1>
-  
-  <samp>PIBIC/UFRN · Sistema de Consolidação Normativa e Rastreabilidade Jurídica</samp>
-  <br/><br/>
-  
-  <img src="https://img.shields.io/badge/Django-5.2_LTS-092E20?style=for-the-badge&logo=django&logoColor=white"/>
-  <img src="https://img.shields.io/badge/PostgreSQL-16-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Ollama-llama3-dc2626?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=for-the-badge&logo=docker&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Celery-Redis-37814A?style=for-the-badge&logo=celery&logoColor=white"/>
-  <img src="https://img.shields.io/badge/Vers%C3%A3o-1.2.0-1e40af?style=for-the-badge"/>
-  <br/>
-  <img src="https://img.shields.io/badge/Status-Protótipo_de_pesquisa-F59E0B?style=flat-square"/>
-  <img src="https://img.shields.io/badge/Validação_jurídica-Pendente-6B7280?style=flat-square"/>
-</div>
+# Jurix
 
-<br/>
+**O problema:** uma lei municipal muda várias vezes. Para saber o que vale hoje, alguém precisa juntar à mão a lei original e todas as que a alteraram ou revogaram.
 
-O **Jurix** é um sistema de consulta à legislação municipal de Natal/RN em texto consolidado: ele ingere normas do SAPL e do Diário Oficial do Município, segmenta os dispositivos, aplica alterações e revogações em ordem cronológica e mostra de onde veio cada mudança. O público-alvo é a Procuradoria-Geral do Município (PGM), e a regra central é *fail-closed*: nenhum dispositivo aparece como vigente sem validação humana da cadeia de alterações.
+O Jurix reúne as normas de Natal/RN (SAPL e Diário Oficial do Município), separa cada artigo, aplica alterações e revogações em ordem cronológica e mostra de onde veio cada mudança. Também responde a perguntas citando o trecho usado. É minha pesquisa de iniciação científica (PIBIC/UFRN), pensada para a Procuradoria-Geral do Município.
+
+**A regra central:** nenhum dispositivo aparece como vigente sem que uma pessoa valide a cadeia de alterações.
 
 **Try the public search demo.** Search for "Art. 1" in excerpts of Natal Municipal Law 258/2024 and inspect the matching passage and article reference. The full application adds semantic retrieval and links citations to the source PDF. [Open the demo](https://takaokensei.github.io/takaokensei/?lang=en#jurix).
+
+## Onde está hoje
+
+| | |
+|---|---|
+| **Funciona em código** | Coleta, OCR, separação em artigos, motor de consolidação, busca híbrida (vetorial e por palavras) e assistente com citações |
+| **Testado** | Mais de 2.200 testes em Python e 285 em JavaScript, 41 deles em navegador real |
+| **Acervo local de teste** | 6.662 PDFs válidos em 18/10/2026, todos ainda sem revisão jurídica |
+| **Ainda não medido** | Qualidade das respostas e da consolidação: depende de um conjunto de referência validado por procuradores |
 
 > [!IMPORTANT]
 > **Protótipo de pesquisa, sem declaração de prontidão para produção.** Extração técnica, OCR e respostas do assistente **não** equivalem a revisão jurídica. Veja [`> project_status`](#-project_status).
 
-<div align="center">
+## Como rodar
+
+Você precisa de Docker. Este perfil usa banco e volumes próprios, sem ler nenhum `.env`:
+
+```powershell
+git clone https://github.com/takaokensei/jurix.git
+cd jurix
+docker compose -p jurix-normative-qa -f docker-compose.audit.yml up -d --build db redis web worker
+docker compose -p jurix-normative-qa -f docker-compose.audit.yml exec -T web python manage.py migrate --noinput
+```
+
+Abra `http://127.0.0.1:8287/assistente/?new=1`. O acervo começa vazio, e as respostas do assistente precisam do Ollama. Os outros modos estão em [Começar](#-quick_start).
+
+**Feito com:** Python 3.12, Django 5.2, PostgreSQL 16 com pgvector, Celery, Redis, Ollama e Docker.
 
 **[Começar](#-quick_start)** · **[Estrutura](#-project_structure)** · **[Testes](#-development_workflow)** · **[API](#-api_endpoints)** · **[Status](#-project_status)** · **[Documentação](#-documentation)**
-
-</div>
-
-<br/>
-
-## `> system.overview()`
-
-```python
-class Jurix:
-    def __init__(self):
-        self.name = "Jurix"
-        self.tagline = "Sistema de Consolidação Normativa e Rastreabilidade Jurídica Inteligente"
-        self.scope = "Legislação Municipal de Natal/RN"
-        self.audience = "Procuradoria-Geral do Município (PGM)"
-        self.institution = "UFRN"
-        self.program = "PIBIC"
-        self.python_version = "3.12+"
-    
-    def architecture(self):
-        return {
-            "backend": "Django 5.2 LTS",
-            "database": "PostgreSQL 16 + pgvector",
-            "ai_engine": "Ollama (llama3 + nomic-embed-text, via host)",
-            "task_queue": "Celery + Redis",
-            "frontend": "Django Templates + HTMX + JavaScript modular",
-            "deployment": "Docker Compose (Windows via WSL 2)"
-        }
-    
-    def capabilities(self):
-        return [
-            {"feature": "Consolidação Normativa (fail-closed)", "icon": "📋"},
-            {"feature": "Rastreabilidade Jurídica", "icon": "🔍"},
-            {"feature": "Ingestão Automatizada (SAPL + DOM Natal)", "icon": "📥"},
-            {"feature": "OCR + Extração de referências", "icon": "🧠"},
-            {"feature": "Vetorização Semântica", "icon": "🎯"},
-            {"feature": "Assistente RAG", "icon": "💬"}
-        ]
-    
-    def differentiators(self):
-        return [
-            "Integração SAPL e Diário Oficial de Natal: clientes HTTP dedicados",
-            "Motor determinístico: REVOGA, ALTERA, ADICIONA e SUBSTITUI em ordem cronológica",
-            "pgvector: busca híbrida (vetorial + léxica) em legislação",
-            "Ollama Local: IA sem dependência obrigatória de APIs externas",
-            "Celery Pipeline: processamento assíncrono de PDFs",
-            "Docker-first: ambiente reproduzível com perfis separados (dev, QA, produção)"
-        ]
-```
 
 <br/>
 
