@@ -197,6 +197,7 @@ def test_ambiguous_identity_stays_unlinked_and_requires_human_review():
     assert event.target_reference_json["resolution_status"] == "ambiguous_multiple_candidates"
 
 
+@pytest.mark.qa_env
 def test_new_target_queue_is_bounded_idempotent_and_finishes_only_reconcile():
     from src.apps.ingestion.normative_tasks import _execute_normative_stage
 
@@ -226,6 +227,7 @@ def test_new_target_queue_is_bounded_idempotent_and_finishes_only_reconcile():
     assert event.validado is False
 
 
+@pytest.mark.qa_env
 def test_identity_only_target_is_queued_and_worker_accepts_its_fingerprint():
     from src.apps.ingestion.normative_tasks import _current_norma, _execute_normative_stage
 
@@ -264,6 +266,7 @@ def test_identity_only_target_is_queued_and_worker_accepts_its_fingerprint():
     assert event.target_reference_json["resolution_status"] == "resolved_unreviewed"
 
 
+@pytest.mark.qa_env
 def test_target_queue_rejects_unbounded_or_unknown_ids():
     with pytest.raises(ValueError, match="1 a 10"):
         enqueue_target_reconciliation(list(range(1, 12)))
@@ -271,6 +274,7 @@ def test_target_queue_rejects_unbounded_or_unknown_ids():
         enqueue_target_reconciliation([999999999])
 
 
+@pytest.mark.qa_env
 def test_reconciliation_exception_preserves_cursor_and_retries_idempotently(monkeypatch):
     from src.apps.ingestion import normative_tasks
     from src.processing import target_reconciliation

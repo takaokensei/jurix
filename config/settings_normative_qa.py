@@ -87,7 +87,7 @@ from config import settings as _base  # noqa: E402
 globals().update({key: value for key, value in vars(_base).items() if key.isupper()})
 
 DEBUG = True
-SECRET_KEY = "jurix-normative-qa-only-not-for-deployment"
+SECRET_KEY = "jurix-normative-qa-only-not-for-deployment"  # audit: allow hardcoded-secret
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "testserver"]
 JURIX_BUILD_PROFILE = "qa"
 DATABASES = {

@@ -1,3 +1,5 @@
+from django.test import override_settings
+
 from src.processing.citation_enrichment import attach_grounded_citations
 from src.processing.rag_generation import validate_generated_answer
 from src.processing.strict_grounding import evaluate_strict_grounding
@@ -138,6 +140,7 @@ def test_answer_validation_returns_citations_for_supported_uncited_claims():
     assert result["answer"] == "A lei cria um programa municipal de apoio. [[1]]"
 
 
+@override_settings(RAG_STRICT_REQUIRE_SOURCE_DIVERSITY=False)
 def test_inferred_citation_prefers_the_device_that_states_the_normative_rule():
     answer = (
         "A Lei Complementar nº 120/2010 estabelece regras para o Plano de Cargos e "

@@ -2,6 +2,7 @@ from datetime import date
 from types import SimpleNamespace
 
 import pytest
+from django.templatetags.static import static
 
 from src.processing.temporal_scope import build_norma_timeline
 
@@ -362,7 +363,7 @@ def test_historical_compare_renders_history_sync_and_date_defaults(client):
     assert response.status_code == 200
     html = response.content.decode()
     assert 'data-default-from="2021-02-28" data-default-to="2021-03-01"' in html
-    assert "jurix-temporal-compare.js?v=20261004-history-sync1" in html
+    assert f"{static('js/jurix-temporal-compare.js')}?v=20261004-history-sync1" in html
 
 
 @pytest.mark.django_db

@@ -42,6 +42,7 @@ jobs:
       DJANGO_SECRET_KEY: test-secret-key-for-ci
       DEBUG: "False"
       JURIX_SINGLE_HOST: "True"
+      TEMP: /tmp  # the audit guards only accept folders inside the system temp dir
     
     steps:
     - uses: actions/checkout@v4
@@ -95,11 +96,69 @@ jobs:
         name: codecov-umbrella
         fail_ci_if_error: false
 
+  # Tests marked qa_env: the audit guards only run against this exact database.
+  qa-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: jurix_audit
+          POSTGRES_PASSWORD: audit-only-local-fixture
+          POSTGRES_DB: jurix_audit
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 55432:5432
+
+      redis:
+        image: redis:7-alpine
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 16380:6379
+
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings_normative_qa
+      DJANGO_SKIP_DOTENV: "1"
+      DJANGO_SECRET_KEY: test-secret-key-for-ci
+      DEBUG: "True"
+      JURIX_QA_ONLY: "1"
+      JURIX_QA_ROOT: /tmp/jurix-qa
+      TEMP: /tmp
+      DATABASE_URL: postgresql://jurix_audit:audit-only-local-fixture@127.0.0.1:55432/jurix_audit
+      REDIS_URL: redis://127.0.0.1:16380/0
+      CACHE_REDIS_URL: redis://127.0.0.1:16380/1
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: pip
+
+    - name: Install Python dependencies
+      run: pip install -r requirements.txt
+
+    - name: Run the audit-only tests
+      run: pytest src/tests/ -m qa_env -v
+
   lint:
     runs-on: ubuntu-latest
     
     steps:
     - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
     
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -115,9 +174,12 @@ jobs:
       run: |
         ruff check src/
 
-    - name: Ruff format
+    # The existing files are reformatted in one go by T-004; until then, new ones comply.
+    - name: Ruff format (new files)
+      env:
+        BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       run: |
-        ruff format --check src/
+        git diff -z --name-only --diff-filter=A "$BASE" HEAD -- 'src/*.py' | xargs -0 -r ruff format --check
 
   frontend-tests:
     runs-on: ubuntu-latest

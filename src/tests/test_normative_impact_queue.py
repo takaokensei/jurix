@@ -238,6 +238,7 @@ def test_review_gate_resumes_same_stage_and_rejection_cancels():
     assert rejected.status == NormativeWorkItem.Status.CANCELLED
 
 
+@pytest.mark.qa_env
 def test_worker_checkpoints_changed_and_extraction_then_waits_for_review(monkeypatch):
     norma = Norma.objects.create(
         tipo="Lei Ordinária",
@@ -279,6 +280,7 @@ def test_worker_checkpoints_changed_and_extraction_then_waits_for_review(monkeyp
     assert Norma.objects.get(pk=norma.pk).texto_original == norma.texto_original
 
 
+@pytest.mark.qa_env
 def test_worker_cancels_a_stale_source_without_mutating_it(monkeypatch):
     assert process_normative_work_item_task.acks_late is True
     assert process_normative_work_item_task.reject_on_worker_lost is True
@@ -305,6 +307,7 @@ def test_worker_cancels_a_stale_source_without_mutating_it(monkeypatch):
     assert Norma.objects.get(pk=norma.pk).texto_original == "Art. 1º Texto alterado depois da fila."
 
 
+@pytest.mark.qa_env
 def test_manual_batch_dispatch_never_exceeds_ten(monkeypatch):
     for number in range(12):
         enqueue_normative_work(
@@ -325,6 +328,7 @@ def test_manual_batch_dispatch_never_exceeds_ten(monkeypatch):
     assert len(scheduled) == 10
 
 
+@pytest.mark.qa_env
 def test_batch_dispatch_includes_only_expired_leases_and_pending_items(monkeypatch):
     pending = _queued()
     expired = enqueue_normative_work(
@@ -361,6 +365,7 @@ def test_batch_dispatch_includes_only_expired_leases_and_pending_items(monkeypat
     assert expired_token != active_token
 
 
+@pytest.mark.qa_env
 def test_redelivered_task_skips_an_active_lease_or_review_checkpoint():
     leased = _queued()
     claim_normative_work_item(leased.pk)

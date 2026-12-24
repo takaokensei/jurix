@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth.models import AnonymousUser, Permission, User
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.templatetags.static import static
 from django.test import Client
 from django.urls import reverse
 
@@ -276,7 +277,7 @@ def test_admin_review_requires_login_model_permission_and_csrf(review_case):
     response = client.get(url)
     assert response.status_code == 200
     assert b"Texto literal da fonte" in response.content
-    assert b"jurix-admin-review.css" in response.content
+    assert static("css/jurix-admin-review.css").encode() in response.content
     assert b'class="jurix-pre-wrap"' in response.content
     assert b"n\303\243o confirma a data de efeito" in response.content.lower()
     event.refresh_from_db()

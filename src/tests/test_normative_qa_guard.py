@@ -1447,6 +1447,7 @@ def test_corpus_staging_command_requires_allowlisted_flags_and_qa_manifest(tmp_p
         qa._allowed_command(["python", "manage.py", "stage_normative_corpus", "--apply"])
 
 
+@pytest.mark.qa_env
 def test_django_settings_reject_a_database_url_outside_the_audit_service():
     env = os.environ.copy()
     env.update(
@@ -1472,6 +1473,7 @@ def test_django_settings_reject_a_database_url_outside_the_audit_service():
     assert "only accept the dedicated local audit PostgreSQL target" in result.stderr
 
 
+@pytest.mark.qa_env
 def test_django_settings_allow_a_separate_cache_namespace_for_qa_test_runs():
     env = os.environ.copy()
     env.update(

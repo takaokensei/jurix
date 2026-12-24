@@ -133,6 +133,7 @@ def test_no_auth_capability_does_not_bypass_destination_allowlist():
             validate_provider_config(payload)
 
 
+@override_settings(LLM_ALLOW_LOCAL_COMPATIBLE_ENDPOINTS=True)
 def test_approved_no_auth_compatible_endpoint_omits_authorization_header():
     endpoint = "http://localhost:4000/v1"
     with override_settings(

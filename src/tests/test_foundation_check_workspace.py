@@ -10,6 +10,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.core.cache import cache
 from django.template.loader import render_to_string
+from django.templatetags.static import static
 from django.test import Client, RequestFactory
 from django.urls import reverse
 
@@ -618,7 +619,7 @@ def test_foundation_workspace_requires_authentication_and_uses_workspace_shell()
     assert "incluindo os trechos curtos das citações" in body
     assert "cache por até 15 minutos" in body
     assert "Não cole conteúdo reservado sem autorização institucional" in body
-    assert "jurix-foundation-check.js" in body
+    assert static("js/jurix-foundation-check.js") in body
     assert "As datas são necessárias apenas" in body
     assert "name=\"csrfmiddlewaretoken\"" in body
     assert user.is_staff is False

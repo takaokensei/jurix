@@ -11,7 +11,7 @@ test('assistant and documents include one canonical sidebar', () => {
     const html = read(`src/apps/legislation/templates/legislation/${path}`);
     assert.match(html, /include 'legislation\/workspace\/_sidebar.html'/);
     assert.doesNotMatch(html, /<aside[^>]*id="sidebar"/);
-    assert.match(html, /jurix-sidebar\.css'\s*%\}\?v=20261009-short-viewport-history2/);
+    assert.match(html, /jurix-sidebar\.css'\s*%\}\?v=20261017-corpus-choice1/);
     assert.match(html, /jurix-sidebar.js/);
   }
   const sidebar = read('src/apps/legislation/templates/legislation/workspace/_sidebar.html');

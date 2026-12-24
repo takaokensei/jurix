@@ -13,7 +13,6 @@ from src.apps.legislation.document_models import DocumentoNormativo, EventoNorma
 from src.processing.normative_reference import canonical_type, normalize_number
 from src.processing.official_urls import safe_official_url
 
-
 _TYPE_LABELS = {
     "lei": "Lei",
     "lei_complementar": "Lei Complementar",

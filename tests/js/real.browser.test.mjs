@@ -353,6 +353,72 @@ function createTestServer(handlers = {}) {
   return server;
 }
 
+// A restored conversation scrolls to its end. Clicking before that can hit the
+// composer, which floats above the messages, so wait until the target is still. In a long
+// answer it can also rest above the visible area; scroll up to it, as a reader would.
+async function clickWhenStill(page, selector) {
+  await page.waitForFunction((target) => new Promise((resolve) => {
+    const element = document.querySelector(target);
+    if (!element) { resolve(false); return; }
+    let previous = null;
+    let stillFrames = 0;
+    let frames = 0;
+    const check = () => {
+      // A link that wraps has one box per line; its overall center can miss the text.
+      const { x, y, width, height } = element.getClientRects()[0] || element.getBoundingClientRect();
+      const uncovered = document.elementFromPoint(x + width / 2, y + height / 2)?.closest(target);
+      stillFrames = previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
+      previous = { x, y };
+      frames += 1;
+      if (stillFrames >= 10 && uncovered) { resolve(true); return; }
+      if (stillFrames >= 10) {
+        element.scrollIntoView({ block: 'start', behavior: 'instant' });
+        stillFrames = 0;
+      }
+      if (frames > 300) resolve(false);
+      else requestAnimationFrame(check);
+    };
+    check();
+  }), { timeout: 10000 }, selector).catch(async () => {
+    const layout = await page.evaluate((target) => {
+      const box = (element) => {
+        const { x, y, width, height } = element?.getBoundingClientRect() || {};
+        return [x, y, width, height].map(Math.round);
+      };
+      const element = document.querySelector(target);
+      const lines = element ? [...element.getClientRects()] : [];
+      const line = lines[0];
+      const scroller = document.querySelector('#messages-container');
+      return {
+        target: box(element),
+        lines: lines.length,
+        covering: line && document.elementFromPoint(line.x + line.width / 2, line.y + line.height / 2)?.outerHTML.slice(0, 120),
+        composer: box(document.querySelector('#conversation-input-bar')),
+        scroller: box(scroller),
+        scroll: scroller && [scroller.scrollTop, scroller.scrollHeight - scroller.clientHeight],
+        viewport: [innerWidth, innerHeight],
+      };
+    }, selector);
+    throw new Error(`${selector} never became still and visible: ${JSON.stringify(layout)}`);
+  });
+  // Right after a reload the browser can drop a click before the page sees it.
+  // Only that case is retried: a click that lands elsewhere fails the test.
+  for (let attempt = 0; attempt < 5; attempt += 1) {
+    await page.evaluate((target) => {
+      window.testClick = null;
+      window.addEventListener('click', (event) => {
+        window.testClick = event.target.closest(target) ? 'hit' : `landed on ${event.target.outerHTML.slice(0, 200)}`;
+      }, { capture: true, once: true });
+    }, selector);
+    await page.click(selector);
+    const handle = await page.waitForFunction(() => window.testClick, { timeout: 2000 }).catch(() => null);
+    const result = handle && await handle.jsonValue();
+    if (result === 'hit') return;
+    if (result) throw new Error(`click on ${selector} ${result}`);
+  }
+  throw new Error(`the page never received a click on ${selector}`);
+}
+
 test('real browser: closed mobile workspace navigation is removed from keyboard focus', async () => {
   const server = createTestServer();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -1938,11 +2004,11 @@ test('real browser: cited partial evidence stays linked, visible, copyable and r
     assert.equal(persisted.sources[0].citation_index, 2);
     assert.equal(await page.$eval('.message-assistant .copy-response-button', button => button.getAttribute('data-markdown')), answer);
 
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('.message-assistant .jurix-citation[data-source-index="2"]'));
     assert.equal(await page.$eval('.message-assistant .jurix-citation', el => el.getAttribute('href')), '#jurix-evidence-2');
     assert.equal(await page.$eval('.message-assistant .jurix-sources-pill-badge', el => el.textContent), 'Evidência citada · resposta parcial');
-    await page.click('.message-assistant .jurix-citation');
+    await clickWhenStill(page, '.message-assistant .jurix-citation');
     await page.waitForSelector('#jurix-sources-drawer-panel.is-open');
     await page.waitForSelector('#jurix-sources-drawer-panel.is-open #jurix-evidence-2');
     assert.match(await page.$eval('#jurix-sources-drawer-panel', el => el.textContent), /Art\. 260, inciso IV/);
@@ -2719,10 +2785,10 @@ test('real browser: workspace routes scroll naturally and desktop sidebar collap
     assert.equal(collapsed.toggleLabel, 'Expandir navegação');
     assert.equal(collapsed.documentWidth, 1280);
 
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.reload({ waitUntil: 'load' });
     assert.ok(await page.$eval('.workspace-shell', (shell) => shell.classList.contains('is-sidebar-collapsed')),
       'icon-rail preference should survive navigation/reload');
-    await page.click('#toggle-sidebar');
+    await clickWhenStill(page, '#toggle-sidebar');
     await page.waitForFunction(() => !document.querySelector('.workspace-shell')?.classList.contains('is-sidebar-collapsed'));
     await page.waitForFunction(() => Math.abs(document.querySelector('.workspace-sidebar')?.getBoundingClientRect().width - 240) < 1);
     assert.ok(Math.abs(await page.$eval('.workspace-sidebar', (sidebar) => sidebar.getBoundingClientRect().width) - 240) < 1);

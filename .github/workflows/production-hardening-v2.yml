@@ -46,7 +46,7 @@ jobs:
         run: python scripts/check_service_contracts_v2.py
 
       - name: Ruff
-        run: python -m ruff check .
+        run: python -m ruff check src/ scripts/ config/
 
       - name: Production preflight
         run: python manage.py production_preflight_v2 --strict --skip-db

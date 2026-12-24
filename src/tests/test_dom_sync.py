@@ -94,6 +94,7 @@ def test_dom_edition_staging_rejects_identity_mismatch_before_storage(tmp_path, 
     assert DocumentoNormativo.objects.count() == 0
 
 
+@pytest.mark.qa_env
 def test_dom_qa_repairs_only_missing_blob_when_official_bytes_match_record(
     tmp_path, monkeypatch
 ):
@@ -136,6 +137,7 @@ def test_dom_qa_repairs_only_missing_blob_when_official_bytes_match_record(
     assert DocumentoNormativo.objects.count() == 1
 
 
+@pytest.mark.qa_env
 def test_dom_qa_refuses_blob_repair_when_official_hash_differs(tmp_path, monkeypatch):
     monkeypatch.setenv("JURIX_QA_ONLY", "1")
     edition = _edition(number=5922, publication_date=date(2025, 12, 15))
