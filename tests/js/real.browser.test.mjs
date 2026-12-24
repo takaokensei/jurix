@@ -353,6 +353,28 @@ function createTestServer(handlers = {}) {
   return server;
 }
 
+// The restored conversation slides into place, and a click sent meanwhile misses.
+async function clickWhenStill(page, selector) {
+  await page.waitForFunction((target) => new Promise((resolve) => {
+    const element = document.querySelector(target);
+    if (!element) { resolve(false); return; }
+    let previous = null;
+    let stillFrames = 0;
+    let frames = 0;
+    const check = () => {
+      const { x, y } = element.getBoundingClientRect();
+      stillFrames = previous && previous.x === x && previous.y === y ? stillFrames + 1 : 0;
+      previous = { x, y };
+      frames += 1;
+      if (stillFrames >= 10) resolve(true);
+      else if (frames > 300) resolve(false);
+      else requestAnimationFrame(check);
+    };
+    check();
+  }), {}, selector);
+  await page.click(selector);
+}
+
 test('real browser: closed mobile workspace navigation is removed from keyboard focus', async () => {
   const server = createTestServer();
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -1938,12 +1960,11 @@ test('real browser: cited partial evidence stays linked, visible, copyable and r
     assert.equal(persisted.sources[0].citation_index, 2);
     assert.equal(await page.$eval('.message-assistant .copy-response-button', button => button.getAttribute('data-markdown')), answer);
 
-    // Wait for styles too: a late layout shift moves the link away from the click.
     await page.reload({ waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('.message-assistant .jurix-citation[data-source-index="2"]'));
     assert.equal(await page.$eval('.message-assistant .jurix-citation', el => el.getAttribute('href')), '#jurix-evidence-2');
     assert.equal(await page.$eval('.message-assistant .jurix-sources-pill-badge', el => el.textContent), 'Evidência citada · resposta parcial');
-    await page.click('.message-assistant .jurix-citation');
+    await clickWhenStill(page, '.message-assistant .jurix-citation');
     await page.waitForSelector('#jurix-sources-drawer-panel.is-open');
     await page.waitForSelector('#jurix-sources-drawer-panel.is-open #jurix-evidence-2');
     assert.match(await page.$eval('#jurix-sources-drawer-panel', el => el.textContent), /Art\. 260, inciso IV/);
